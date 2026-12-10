@@ -48,7 +48,7 @@ export const level3 = {
       y: 300,
       angle: 0,
       length: 84,
-      solutionAngle: Math.atan2(0.38268343, 0.92387953),
+      solutionAngle: Math.atan2(0.92387953, 0.38268343),
     },
   ],
   receivers: [
@@ -72,7 +72,7 @@ export const level3 = {
   obstacles: [
     { id: 'CL1', kind: 'cleavage', x: 460, y: 155, w: 22, h: 90, breakOnBeam: true, heatRate: 0.65 },
     { id: 'CL2', kind: 'cleavage', x: 420, y: 485, w: 22, h: 75, breakOnBeam: true, heatRate: 0.5 },
-    { id: 'O1', kind: 'obsidian', x: 585, y: 110, w: 34, h: 120 },
+    { id: 'O1', kind: 'obsidian', x: 585, y: 75, w: 34, h: 95 },
   ],
   platforms: [
     { x: 400, y: 560, w: 195, h: 26, label: 'CLEAVAGE LEDGE' },
