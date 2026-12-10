@@ -232,7 +232,10 @@ export class Reflector {
     const text = this.selected && this.rotatable
       ? `${this.id} (${this.getAngleDegrees().toFixed(1)}°)`
       : this.id;
-    ctx.fillText(text, this.x, this.y + this.length * 0.56 + 14);
+    const labelY = this.kind === 'guard'
+      ? this.y - this.length * 0.56 - 8
+      : this.y + this.length * 0.56 + 14;
+    ctx.fillText(text, this.x, labelY);
 
     ctx.restore();
   }

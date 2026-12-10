@@ -101,12 +101,12 @@ body {
 .hud {
   position: absolute;
   top: 10px;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
   z-index: 5;
 }
@@ -114,25 +114,32 @@ body {
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   pointer-events: auto;
+  min-width: 0;
 }
 
 .hud-pill {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  background: rgba(10, 13, 21, 0.78);
+  gap: 6px;
+  padding: 5px 9px;
+  background: rgba(10, 13, 21, 0.82);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .hud-level {
   border-color: rgba(251, 191, 36, 0.35);
+  max-width: 215px;
+}
+
+#hud-level-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-label {
