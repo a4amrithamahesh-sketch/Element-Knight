@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1379 – Obsidian Catoptric</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Background atmospheric quarry glow -->
+    <div class="ambient-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Game Stage -->
+    <main class="stage-container">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="1200" height="700" aria-label="Obsidian Catoptric Game Canvas"></canvas>
+
+        <!-- Gameplay HUD Overlay -->
+        <header id="hud" class="hud hidden" aria-live="polite">
+          <div class="hud-group hud-left">
+            <div class="hud-pill hud-level">
+              <span class="hud-label">Quarry</span>
+              <strong id="hud-level-name">1 · Sunlit Quarry</strong>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">Time</span>
+              <strong id="hud-timer" class="mono">02:00</strong>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">Score</span>
+              <strong id="hud-score" class="mono">0</strong>
+            </div>
+          </div>
+
+          <div class="hud-group hud-center">
+            <div class="hud-pill hud-receivers">
+              <span class="hud-label">Receivers</span>
+              <div class="hud-progress-wrap">
+                <div id="hud-receiver-bar" class="hud-progress-bar"></div>
+              </div>
+              <strong id="hud-receiver-text" class="mono">0 / 1</strong>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">Tokens</span>
+              <strong id="hud-tokens" class="mono">0 / 0</strong>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">Wind</span>
+              <strong id="hud-wind" class="mono">Calm</strong>
+            </div>
+          </div>
+
+          <div class="hud-group hud-right">
+            <div class="hud-pill hud-selected">
+              <span class="hud-label">Selected</span>
+              <strong id="hud-selected-info" class="mono">R1 · 0.0°</strong>
+            </div>
+            <button id="btn-hud-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+            <button id="btn-hud-restart" class="icon-btn" type="button" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+            <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (Space)" aria-label="Pause Game">⏸</button>
+          </div>
+        </header>
+
+        <!-- Bottom subtle hint bar during gameplay -->
+        <div id="hud-hint-bar" class="hud-hint-bar hidden">
+          <span id="hud-hint-text"></span>
+        </div>
+
+        <!-- 1. Main Menu Screen -->
+        <section id="screen-menu" class="overlay-screen active" role="dialog" aria-label="Main Menu">
+          <div class="glass-panel menu-panel">
+            <div class="badge-row">
+              <span class="game-id-badge">G1379</span>
+              <span class="genre-badge">Vitric-Edge Catoptric Puzzle</span>
+            </div>
+            <h1 class="game-title">Obsidian Catoptric</h1>
+            <p class="game-subtitle">
+              Tilt parabolic volcanic-glass reflectors across ten sun-drenched quarries.
+              Concentrate solar beams onto receivers while shielding fragile tokens from wind gusts and shattering cleavage planes.
+            </p>
+
+            <div class="menu-stats" id="menu-progress-summary">
+              <div class="stat-box">
+                <span class="stat-label">Levels Cleared</span>
+                <strong id="menu-cleared-count" class="stat-value">0 / 10</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Total Score</span>
+                <strong id="menu-total-score" class="stat-value mono">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Unlocked</span>
+                <strong id="menu-unlocked-count" class="stat-value">1 / 10</strong>
+              </div>
+            </div>
+
+            <div class="menu-actions">
+              <button id="btn-play" class="btn btn-primary" type="button">Play Current Quarry</button>
+              <button id="btn-level-select" class="btn btn-secondary" type="button">Level Selection</button>
+              <button id="btn-instructions" class="btn btn-secondary" type="button">Instructions &amp; Controls</button>
+              <div class="menu-utility-row">
+                <button id="btn-menu-sound" class="btn btn-ghost" type="button">Sound: ON</button>
+                <button id="btn-reset-progress" class="btn btn-danger-ghost" type="button">Reset Progress</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Instructions Screen -->
+        <section id="screen-instructions" class="overlay-screen" role="dialog" aria-label="Instructions">
+          <div class="glass-panel wide-panel">
+            <div class="panel-header">
+              <h2>Quarry Field Manual</h2>
+              <button id="btn-instructions-back" class="btn btn-ghost" type="button">← Back</button>
+            </div>
+            <div class="instructions-grid">
+              <div class="info-card">
+                <h3>Core Mechanics</h3>
+                <ul>
+                  <li><strong>Parabolic Reflectors:</strong> Tilt vitric mirrors to redirect golden sunbeams using real surface-normal reflection geometry.</li>
+                  <li><strong>Solar Receivers:</strong> Align incoming beams within each receiver's glowing aperture cone to charge it to 100% simultaneously.</li>
+                  <li><strong>Wind &amp; Tokens:</strong> Periodic gusts push lightweight energy tokens toward cliff edges. Position movable <strong>Wind Guards</strong> or upright reflectors upwind to create calm wind shadows.</li>
+                  <li><strong>Cleavage Planes:</strong> Fragile volcanic glass fractures under sustained beam heat or seismic storms before shattering into shards.</li>
+                </ul>
+              </div>
+              <div class="info-card">
+                <h3>Controls</h3>
+                <div class="controls-list">
+                  <div class="control-row"><kbd>←</kbd> / <kbd>→</kbd><span>Rotate selected reflector or slide selected wind guard</span></div>
+                  <div class="control-row"><kbd>↑</kbd> / <kbd>↓</kbd><span>Select next / previous reflector or guard</span></div>
+                  <div class="control-row"><kbd>Shift</kbd> + <kbd>←</kbd>/<kbd>→</kbd><span>Precision fine-tuning adjustment</span></div>
+                  <div class="control-row"><kbd>Click</kbd><span>Select any reflector or wind guard</span></div>
+                  <div class="control-row"><kbd>Drag</kbd><span>Aim reflector angle or slide guard along track</span></div>
+                  <div class="control-row"><kbd>Space</kbd><span>Pause or resume gameplay</span></div>
+                  <div class="control-row"><kbd>R</kbd><span>Restart current level</span></div>
+                  <div class="control-row"><kbd>Esc</kbd><span>Return to Level Selection</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Level Selection Screen -->
+        <section id="screen-levels" class="overlay-screen" role="dialog" aria-label="Level Selection">
+          <div class="glass-panel wide-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Volcanic Quarries (10 Levels)</h2>
+                <p class="panel-sub">Complete each quarry to unlock the next chamber.</p>
+              </div>
+              <button id="btn-levels-back" class="btn btn-ghost" type="button">← Main Menu</button>
+            </div>
+            <div id="levels-grid" class="levels-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. Pause Screen -->
+        <section id="screen-pause" class="overlay-screen" role="dialog" aria-label="Paused">
+          <div class="glass-panel modal-panel">
+            <h2>Quarry Paused</h2>
+            <p class="panel-sub" id="pause-level-label">Level 1</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="btn btn-primary" type="button">Resume (Space)</button>
+              <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level (R)</button>
+              <button id="btn-pause-sound" class="btn btn-ghost" type="button">Sound: ON</button>
+              <button id="btn-pause-levels" class="btn btn-ghost" type="button">Level Selection (Esc)</button>
+              <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Level Completed Screen -->
+        <section id="screen-victory" class="overlay-screen" role="dialog" aria-label="Level Completed">
+          <div class="glass-panel modal-panel">
+            <span class="status-pill success">Resonance Achieved</span>
+            <h2 id="victory-title">Quarry Completed!</h2>
+            <p class="panel-sub" id="victory-subtitle">All solar receivers converged.</p>
+            <div id="victory-breakdown" class="score-breakdown"></div>
+            <div class="modal-actions">
+              <button id="btn-next-level" class="btn btn-primary" type="button">Next Quarry →</button>
+              <button id="btn-victory-retry" class="btn btn-secondary" type="button">Replay Level</button>
+              <button id="btn-victory-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Game Over Screen -->
+        <section id="screen-gameover" class="overlay-screen" role="dialog" aria-label="Game Over">
+          <div class="glass-panel modal-panel">
+            <span class="status-pill danger">Quarry Collapse</span>
+            <h2>Alignment Lost</h2>
+            <p class="panel-sub" id="gameover-reason">An energy token fell into the obsidian chasm.</p>
+            <div id="gameover-summary" class="score-breakdown"></div>
+            <div class="modal-actions">
+              <button id="btn-gameover-retry" class="btn btn-primary" type="button">Retry Quarry (R)</button>
+              <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Selection</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Final Victory Screen -->
+        <section id="screen-final" class="overlay-screen" role="dialog" aria-label="Final Victory">
+          <div class="glass-panel modal-panel final-panel">
+            <span class="status-pill gold">Master of the Vitric Edge</span>
+            <h2>Grand Obsidian Masterpiece Complete!</h2>
+            <p class="panel-sub">
+              You have mastered every volcanic glass quarry and converged the solar arrays across all 10 chambers.
+            </p>
+            <div id="final-breakdown" class="score-breakdown"></div>
+            <div class="modal-actions">
+              <button id="btn-final-levels" class="btn btn-primary" type="button">Replay Any Quarry</button>
+              <button id="btn-final-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reset Progress Confirmation Modal -->
+        <section id="modal-reset" class="overlay-screen" role="dialog" aria-label="Confirm Reset Progress">
+          <div class="glass-panel modal-panel">
+            <span class="status-pill danger">Confirm Reset</span>
+            <h2>Reset Saved Progress?</h2>
+            <p class="panel-sub">
+              This will erase all unlocked levels, completion badges, and best scores stored in this browser.
+            </p>
+            <div class="modal-actions">
+              <button id="btn-confirm-reset" class="btn btn-danger" type="button">Yes, Reset Everything</button>
+              <button id="btn-cancel-reset" class="btn btn-secondary" type="button">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
