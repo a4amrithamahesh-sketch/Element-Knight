@@ -1,6 +1,6 @@
-# G0450 – Element Knight
+# Element-Knight (G0450 – Element Knight)
 
-A complete 2D fantasy action arena game built with **HTML5**, **CSS3**, **Vanilla JavaScript (ES Modules)**, and the **HTML5 Canvas API**.
+Element Knight game — a complete 2D fantasy action arena game built with **HTML5**, **CSS3**, **Vanilla JavaScript (ES Modules)**, and the **HTML5 Canvas API**.
 
 Master four enchanted elemental weapons across ten progressively challenging medieval arenas. Read each enemy's elemental aura, switch weapons on the fly for **2.0× super-effective bonus damage**, dash through boss shockwaves, and defeat **Aetherion, the Elemental Sovereign**.
 
