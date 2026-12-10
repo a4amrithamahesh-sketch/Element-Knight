@@ -152,3 +152,143 @@ export function intersectRayBounds(origin, dir, width, height) {
     y: origin.y + minT * dir.y,
   };
 }
+
+/**
+ * Traces all active sunlight emitters through parabolic reflectors, splitters,
+ * glass obstacles, and solar receivers up to bounded depth and segment limits.
+ */
+export function traceLightNetwork({
+  sources = [],
+  reflectors = [],
+  obstacles = [],
+  receivers = [],
+  width = 1200,
+  height = 700,
+  maxDepth = 14,
+  maxSegments = 56,
+}) {
+  for (const r of reflectors) r.illuminated = false;
+  for (const o of obstacles) o.hitByBeam = false;
+  for (const rec of receivers) rec.resetFrameHit?.();
+
+  const queue = [];
+  for (const src of sources) {
+    if (!src.active) continue;
+    queue.push({
+      origin: src.getOrigin(),
+      dir: normalize(src.getDirection()),
+      depth: 0,
+      intensity: src.intensity ?? 1,
+      skipEntity: null,
+    });
+  }
+
+  const segments = [];
+  const impactSparks = [];
+
+  while (queue.length > 0 && segments.length < maxSegments) {
+    const ray = queue.shift();
+    if (ray.depth > maxDepth || ray.intensity < 0.08) continue;
+
+    let closest = {
+      type: 'bounds',
+      ...intersectRayBounds(ray.origin, ray.dir, width, height),
+      entity: null,
+    };
+
+    for (const ref of reflectors) {
+      const minT = ref === ray.skipEntity ? 8 : 1.5;
+      const hit = intersectRayReflector(ray.origin, ray.dir, ref, minT);
+      if (hit && hit.t < closest.t) {
+        closest = { type: 'reflector', ...hit, entity: ref };
+      }
+    }
+
+    for (const obs of obstacles) {
+      if (obs.shattered) continue;
+      const hit = intersectRayRect(ray.origin, ray.dir, obs, 1.5);
+      if (hit && hit.t < closest.t) {
+        closest = { type: 'obstacle', ...hit, entity: obs };
+      }
+    }
+
+    for (const rec of receivers) {
+      const hit = intersectRayCircle(ray.origin, ray.dir, rec.x, rec.y, rec.radius, 1.5);
+      if (hit && hit.t < closest.t) {
+        closest = { type: 'receiver', ...hit, entity: rec };
+      }
+    }
+
+    segments.push({
+      x1: ray.origin.x,
+      y1: ray.origin.y,
+      x2: closest.x,
+      y2: closest.y,
+      intensity: ray.intensity,
+      hitType: closest.type,
+    });
+
+    if (closest.type === 'reflector') {
+      const ref = closest.entity;
+      ref.illuminated = true;
+
+      if (ref.kind === 'guard') {
+        impactSparks.push({ x: closest.x, y: closest.y, color: '#94a3b8' });
+        continue;
+      }
+
+      const dDotN = dot(ray.dir, closest.normal);
+      if (ref.kind === 'splitter') {
+        const effNormal =
+          dDotN < 0
+            ? closest.normal
+            : { x: -closest.normal.x, y: -closest.normal.y };
+        const reflDir = reflectVector(ray.dir, effNormal);
+        queue.push({
+          origin: { x: closest.x + reflDir.x * 2, y: closest.y + reflDir.y * 2 },
+          dir: reflDir,
+          depth: ray.depth + 1,
+          intensity: ray.intensity * 0.88,
+          skipEntity: ref,
+        });
+        queue.push({
+          origin: { x: closest.x + ray.dir.x * 3, y: closest.y + ray.dir.y * 3 },
+          dir: ray.dir,
+          depth: ray.depth + 1,
+          intensity: ray.intensity * 0.88,
+          skipEntity: ref,
+        });
+        impactSparks.push({ x: closest.x, y: closest.y, color: '#7dd3fc' });
+      } else if (dDotN < -0.02) {
+        const reflDir = reflectVector(ray.dir, closest.normal);
+        queue.push({
+          origin: { x: closest.x + reflDir.x * 2, y: closest.y + reflDir.y * 2 },
+          dir: reflDir,
+          depth: ray.depth + 1,
+          intensity: ray.intensity * 0.96,
+          skipEntity: ref,
+        });
+        impactSparks.push({ x: closest.x, y: closest.y, color: '#fde047' });
+      } else {
+        impactSparks.push({ x: closest.x, y: closest.y, color: '#64748b' });
+      }
+    } else if (closest.type === 'obstacle') {
+      closest.entity.hitByBeam = true;
+      impactSparks.push({
+        x: closest.x,
+        y: closest.y,
+        color: closest.entity.kind === 'cleavage' ? '#38bdf8' : '#f97316',
+      });
+    } else if (closest.type === 'receiver') {
+      const accepted = closest.entity.registerBeamHit?.(ray.dir, ray.intensity);
+      impactSparks.push({
+        x: closest.x,
+        y: closest.y,
+        color: accepted ? '#34d399' : '#f87171',
+      });
+    }
+  }
+
+  return { segments, impactSparks };
+}
+
