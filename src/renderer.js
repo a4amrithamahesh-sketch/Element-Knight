@@ -39,6 +39,7 @@ export class Renderer {
     const palette = THEME_PALETTES[themeKey] || THEME_PALETTES.courtyard;
 
     this.drawArenaFloor(palette);
+    this.drawAmbientMotes(palette);
 
     const levelState = snapshot.levelState;
     if (levelState) {
@@ -131,6 +132,21 @@ export class Renderer {
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  drawAmbientMotes(palette) {
+    const { ctx } = this;
+    ctx.save();
+    for (let i = 0; i < 16; i++) {
+      const x = ((i * 197 + this.time * (14 + (i % 4) * 6)) % (STAGE_WIDTH - 120)) + 60;
+      const y = ((i * 113 + Math.sin(this.time + i) * 35) % (STAGE_HEIGHT - 160)) + 70;
+      ctx.globalAlpha = 0.16 + 0.12 * Math.sin(this.time * 2 + i);
+      ctx.fillStyle = i % 2 === 0 ? palette.rune : palette.torch;
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   drawZones(zones) {
