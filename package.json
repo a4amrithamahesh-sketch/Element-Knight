@@ -1,0 +1,21 @@
+{
+  "name": "obsidian-catoptric",
+  "version": "1.0.0",
+  "description": "G1379 - Obsidian Catoptric: A 2D volcanic glass optics puzzle game built with HTML5 Canvas and Vanilla JavaScript.",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test tests/game.test.js",
+    "build": "node scripts/build.js"
+  },
+  "keywords": [
+    "html5-canvas",
+    "puzzle-game",
+    "optics",
+    "reflection",
+    "vanilla-js",
+    "obsidian-catoptric"
+  ],
+  "license": "MIT"
+}
