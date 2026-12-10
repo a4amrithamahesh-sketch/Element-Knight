@@ -40,9 +40,12 @@ export function startStaticServer({ root = process.cwd(), port = 4173 } = {}) {
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+) {
   const port = Number(process.env.PORT || 4173);
   startStaticServer({ port }).then(() => {
-    console.log(`Obsidian Catoptric server running at http://127.0.0.1:${port}`);
+    console.log(`Element Knight server running at http://127.0.0.1:${port}`);
   });
 }

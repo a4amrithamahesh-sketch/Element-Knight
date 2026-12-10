@@ -7,6 +7,7 @@ const distDir = path.join(root, 'dist');
 
 const jsFiles = [];
 function collectJs(dir) {
+  if (!fs.existsSync(dir)) return;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -19,12 +20,11 @@ function collectJs(dir) {
 
 collectJs(path.join(root, 'src'));
 
-// 1. Verify syntax of all source modules
+// Verify syntax of every JS module before copying
 for (const file of jsFiles) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 
-// 2. Copy production assets cleanly to dist/
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
@@ -36,7 +36,6 @@ if (fs.existsSync(path.join(root, 'assets'))) {
   fs.cpSync(path.join(root, 'assets'), path.join(distDir, 'assets'), { recursive: true });
 }
 
-// 3. Verify referenced files exist in dist/
 const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const requiredRefs = ['styles/style.css', 'src/main.js'];
 for (const ref of requiredRefs) {

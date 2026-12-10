@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#090b12" />
-  <polygon points="32,8 54,32 32,56 10,32" fill="#1e293b" stroke="#fbbf24" stroke-width="3" />
-  <circle cx="32" cy="32" r="9" fill="#fef08a" />
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b35"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#14111d"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#c084fc" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M46 14L38 22L42 26L50 18ZM36 24L20 40L24 44L40 28Z" fill="url(#blade)"/>
+  <path d="M18 38L26 46L22 50L14 42Z" fill="#d97706"/>
+  <path d="M16 48L12 52L14 46Z" fill="#fde047"/>
 </svg>

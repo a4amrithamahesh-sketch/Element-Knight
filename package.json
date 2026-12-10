@@ -1,7 +1,7 @@
 {
-  "name": "obsidian-catoptric",
+  "name": "element-knight",
   "version": "1.0.0",
-  "description": "G1379 - Obsidian Catoptric: A 2D volcanic glass optics puzzle game built with HTML5 Canvas and Vanilla JavaScript.",
+  "description": "G0450 - Element Knight: A 2D fantasy action arena game featuring elemental weapon switching, 10 distinct levels, and boss battles built with HTML5 Canvas and Vanilla JavaScript.",
   "type": "module",
   "main": "src/main.js",
   "scripts": {
@@ -11,11 +11,11 @@
   },
   "keywords": [
     "html5-canvas",
-    "puzzle-game",
-    "optics",
-    "reflection",
+    "action-game",
+    "fantasy",
+    "elemental-combat",
     "vanilla-js",
-    "obsidian-catoptric"
+    "element-knight"
   ],
   "license": "MIT"
 }
