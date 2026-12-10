@@ -37,11 +37,18 @@ if (fs.existsSync(path.join(root, 'assets'))) {
 }
 
 const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-const requiredRefs = ['styles/style.css', 'src/main.js'];
+const requiredRefs = ['styles/style.css', 'src/main.js', 'assets/favicon.svg'];
 for (const ref of requiredRefs) {
   if (!html.includes(ref) || !fs.existsSync(path.join(distDir, ref))) {
     throw new Error(`Missing production asset reference: ${ref}`);
   }
 }
 
-console.log(`Build succeeded: verified ${jsFiles.length} JS modules and generated dist/.`);
+for (let lvl = 1; lvl <= 10; lvl++) {
+  const levelPath = path.join(distDir, 'src', 'levels', `level${lvl}.js`);
+  if (!fs.existsSync(levelPath)) {
+    throw new Error(`Missing level module in dist/: level${lvl}.js`);
+  }
+}
+
+console.log(`Build succeeded: verified ${jsFiles.length} JS modules and 10 levels in dist/.`);
