@@ -71,6 +71,108 @@ export class Reflector {
     return deg;
   }
 
+  setAngle(newAngle) {
+    if (!this.rotatable) return false;
+    let clamped = newAngle;
+    if (this.minAngle !== null && clamped < this.minAngle) clamped = this.minAngle;
+    if (this.maxAngle !== null && clamped > this.maxAngle) clamped = this.maxAngle;
+    const changed = Math.abs(clamped - this.angle) > 1e-6;
+    this.angle = clamped;
+    return changed;
+  }
+
+  rotateBy(deltaRad) {
+    return this.setAngle(this.angle + deltaRad);
+  }
+
+  /**
+   * Adjust reflector via keyboard axis (-1, 0, 1).
+   * Parabolic/splitter units rotate; guard units slide along their track.
+   */
+  adjust(axis, dt, fine = false) {
+    if (axis === 0) {
+      this.angularVelocity = 0;
+      return false;
+    }
+    const factor = fine ? 0.25 : 1;
+    if (this.rotatable) {
+      const delta = axis * this.rotationSpeed * factor * dt;
+      this.angularVelocity = delta / Math.max(dt, 1e-4);
+      return this.rotateBy(delta);
+    }
+    if (this.track) {
+      return this.slideBy(axis * this.slideSpeed * factor * dt);
+    }
+    return false;
+  }
+
+  aimAtPoint(px, py) {
+    if (!this.rotatable) return false;
+    const dx = px - this.x;
+    const dy = py - this.y;
+    if (Math.hypot(dx, dy) < 12) return false;
+    return this.setAngle(Math.atan2(dy, dx));
+  }
+
+  slideBy(deltaPx) {
+    if (!this.track) return false;
+    const { xMin = this.x, xMax = this.x, yMin = this.y, yMax = this.y } = this.track;
+    const spanX = xMax - xMin;
+    const spanY = yMax - yMin;
+    const prevX = this.x;
+    const prevY = this.y;
+
+    if (Math.abs(spanX) >= Math.abs(spanY)) {
+      this.x = Math.max(xMin, Math.min(xMax, this.x + deltaPx));
+      if (Math.abs(spanX) > 1e-5) {
+        const t = (this.x - xMin) / spanX;
+        this.y = yMin + t * spanY;
+      }
+    } else {
+      this.y = Math.max(yMin, Math.min(yMax, this.y + deltaPx));
+      if (Math.abs(spanY) > 1e-5) {
+        const t = (this.y - yMin) / spanY;
+        this.x = xMin + t * spanX;
+      }
+    }
+    return Math.hypot(this.x - prevX, this.y - prevY) > 1e-4;
+  }
+
+  slideToPoint(px, py) {
+    if (!this.track) return false;
+    const { xMin = this.x, xMax = this.x, yMin = this.y, yMax = this.y } = this.track;
+    const vx = xMax - xMin;
+    const vy = yMax - yMin;
+    const lenSq = vx * vx + vy * vy;
+    if (lenSq < 1e-5) return false;
+    const t = Math.max(0, Math.min(1, ((px - xMin) * vx + (py - yMin) * vy) / lenSq));
+    const nx = xMin + t * vx;
+    const ny = yMin + t * vy;
+    const moved = Math.hypot(nx - this.x, ny - this.y) > 1e-4;
+    this.x = nx;
+    this.y = ny;
+    return moved;
+  }
+
+  /**
+   * Returns vertical and horizontal span used for wind-shadow calculations.
+   */
+  getWindShieldBounds() {
+    const t = this.getTangent();
+    const half = this.length / 2;
+    const x1 = this.x - t.x * half;
+    const y1 = this.y - t.y * half;
+    const x2 = this.x + t.x * half;
+    const y2 = this.y + t.y * half;
+    return {
+      x: this.x,
+      minY: Math.min(y1, y2) - 6,
+      maxY: Math.max(y1, y2) + 6,
+      minX: Math.min(x1, x2) - 6,
+      maxX: Math.max(x1, x2) + 6,
+    };
+  }
+
   draw(ctx, time = 0) {
     ctx.save();
 
@@ -123,11 +225,14 @@ export class Reflector {
     ctx.arc(this.x, this.y, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Label badge
+    // Label badge + live angle/mode readout
     ctx.fillStyle = this.selected ? '#fde68a' : '#94a3b8';
     ctx.font = '700 11px "JetBrains Mono", Consolas, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(this.id, this.x, this.y + this.length * 0.56 + 14);
+    const text = this.selected && this.rotatable
+      ? `${this.id} (${this.getAngleDegrees().toFixed(1)}°)`
+      : this.id;
+    ctx.fillText(text, this.x, this.y + this.length * 0.56 + 14);
 
     ctx.restore();
   }
