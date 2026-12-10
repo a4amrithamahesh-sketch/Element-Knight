@@ -24,9 +24,11 @@ export class CombatSystem {
   }
 
   spawnFloatingText(x, y, text, color = '#f8fafc', bold = false) {
+    const jitterX = (Math.random() - 0.5) * 24;
+    const jitterY = (Math.random() - 0.5) * 10;
     this.floatingTexts.push({
-      x,
-      y,
+      x: x + jitterX,
+      y: y + jitterY,
       text,
       color,
       bold,

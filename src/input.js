@@ -46,7 +46,7 @@ export class InputHandler {
     if (code === 'Digit2' || code === 'Numpad2') this.callbacks.onSelectWeapon?.('water');
     if (code === 'Digit3' || code === 'Numpad3') this.callbacks.onSelectWeapon?.('earth');
     if (code === 'Digit4' || code === 'Numpad4') this.callbacks.onSelectWeapon?.('lightning');
-    if (code === 'KeyP') this.callbacks.onTogglePause?.();
+    if (code === 'KeyP' || code === 'Escape') this.callbacks.onTogglePause?.();
     if (code === 'KeyR') this.callbacks.onRestart?.();
     if (code === 'Space') this.callbacks.onAttack?.();
     if (code === 'ShiftLeft' || code === 'ShiftRight') this.callbacks.onDash?.();
