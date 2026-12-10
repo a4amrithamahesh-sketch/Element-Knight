@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0450 – Element Knight</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Game HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game Heads-Up Display">
+      <div class="hud-left">
+        <div class="hud-stat health-stat">
+          <span class="hud-label">KNIGHT HP</span>
+          <div class="health-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="hud-health-fill" class="health-bar-fill"></div>
+            <span id="hud-health-text" class="health-bar-text">100 / 100</span>
+          </div>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 10</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">WEAPON</span>
+          <span id="hud-weapon" class="hud-value weapon-badge fire">Fire Sword</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-level-title" class="hud-level-title">Elemental Training Grounds</div>
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+          <div class="boss-bar-header">
+            <span id="boss-name" class="boss-name">Boss</span>
+            <span id="boss-element-tag" class="boss-element-tag">ICE</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-health-fill" class="boss-health-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat">
+          <span class="hud-label">ENEMIES</span>
+          <span id="hud-enemies" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">TIME</span>
+          <span id="hud-timer" class="hud-value">00:00</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">SFX: ON</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P)">Pause</button>
+          <button id="btn-restart-hud" class="icon-btn" title="Restart Level (R)">Restart</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single-Screen Arena Stage -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1200" height="700" aria-label="Element Knight Arena"></canvas>
+
+      <!-- Tutorial / Wave Banner -->
+      <div id="arena-banner" class="arena-banner hidden" role="status">
+        <span id="arena-banner-text"></span>
+      </div>
+
+      <!-- On-screen Weapon Selection Bar & Dash Indicator -->
+      <div id="weapon-bar" class="weapon-bar hidden" aria-label="Elemental Weapon Selection">
+        <button class="weapon-btn fire active" data-weapon="fire" type="button">
+          <span class="weapon-key">1</span>
+          <span class="weapon-icon" aria-hidden="true">&#128293;</span>
+          <span class="weapon-meta">
+            <strong>Fire Sword</strong>
+            <small>Strong vs Ice</small>
+          </span>
+        </button>
+        <button class="weapon-btn water" data-weapon="water" type="button">
+          <span class="weapon-key">2</span>
+          <span class="weapon-icon" aria-hidden="true">&#127754;</span>
+          <span class="weapon-meta">
+            <strong>Water Blade</strong>
+            <small>Strong vs Fire</small>
+          </span>
+        </button>
+        <button class="weapon-btn earth" data-weapon="earth" type="button">
+          <span class="weapon-key">3</span>
+          <span class="weapon-icon" aria-hidden="true">&#129704;</span>
+          <span class="weapon-meta">
+            <strong>Earth Hammer</strong>
+            <small>Strong vs Air</small>
+          </span>
+        </button>
+        <button class="weapon-btn lightning" data-weapon="lightning" type="button">
+          <span class="weapon-key">4</span>
+          <span class="weapon-icon" aria-hidden="true">&#9889;</span>
+          <span class="weapon-meta">
+            <strong>Lightning Spear</strong>
+            <small>Strong vs Water</small>
+          </span>
+        </button>
+        <div class="dash-pill" title="Press Shift to Dash">
+          <span class="weapon-key">SHIFT</span>
+          <div class="dash-meter-wrap">
+            <span>Dash</span>
+            <div class="dash-meter-track">
+              <div id="hud-dash-fill" class="dash-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <div class="badge-id">G0450 &bull; FANTASY ACTION ARENA</div>
+          <h1 class="game-title">ELEMENT KNIGHT</h1>
+          <p class="game-subtitle">
+            Wield four enchanted elemental blades across ten perilous medieval arenas.
+            Read each foe's aura, switch weapons swiftly, and vanquish the Elemental Sovereign.
+          </p>
+
+          <div class="element-preview-row">
+            <span class="elem-chip fire">1. Fire Sword &rarr; Ice</span>
+            <span class="elem-chip water">2. Water Blade &rarr; Fire</span>
+            <span class="elem-chip earth">3. Earth Hammer &rarr; Air</span>
+            <span class="elem-chip lightning">4. Lightning Spear &rarr; Water</span>
+          </div>
+
+          <div class="menu-stats-bar">
+            <span>Unlocked: <strong id="menu-unlocked">1 / 10</strong></span>
+            <span>Total Best Score: <strong id="menu-total-score">0</strong></span>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary" type="button">Start / New Run (Level 1)</button>
+            <button id="btn-continue" class="btn btn-accent" type="button">Continue (Level 1)</button>
+            <button id="btn-levels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btn-instructions" class="btn btn-secondary" type="button">Instructions &amp; Controls</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="screen-instructions" class="overlay-screen hidden" aria-label="Instructions">
+        <div class="panel instructions-panel">
+          <h2>Knight's Field Manual</h2>
+          <div class="instructions-grid">
+            <div class="inst-card">
+              <h3>Controls</h3>
+              <ul>
+                <li><strong>W A S D / Arrows</strong> &ndash; Move the Knight</li>
+                <li><strong>1 / 2 / 3 / 4</strong> (or click bar) &ndash; Switch Elemental Weapon</li>
+                <li><strong>Space</strong> (or Left Click) &ndash; Attack</li>
+                <li><strong>Shift</strong> &ndash; Dash / Dodge (brief invulnerability)</li>
+                <li><strong>P</strong> &ndash; Pause / Resume</li>
+                <li><strong>R</strong> &ndash; Restart current level</li>
+              </ul>
+            </div>
+            <div class="inst-card">
+              <h3>Elemental Mastery</h3>
+              <ul>
+                <li><span class="text-fire">Fire Sword (1)</span> deals <strong>2.0&times;</strong> damage to <strong>Ice</strong> foes.</li>
+                <li><span class="text-water">Water Blade (2)</span> deals <strong>2.0&times;</strong> damage to <strong>Fire</strong> &amp; <strong>Earth</strong> foes.</li>
+                <li><span class="text-earth">Earth Hammer (3)</span> deals <strong>2.0&times;</strong> damage to <strong>Air</strong> foes.</li>
+                <li><span class="text-lightning">Lightning Spear (4)</span> deals <strong>2.0&times;</strong> damage to <strong>Water</strong> foes.</li>
+                <li>Wrong elemental weapons deal reduced <strong>0.45&times;</strong> damage!</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-instructions-back" class="btn btn-primary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section id="screen-levels" class="overlay-screen hidden" aria-label="Level Selection">
+        <div class="panel levels-panel">
+          <div class="levels-header">
+            <div>
+              <h2>Select Arena Level</h2>
+              <p class="muted">Complete levels sequentially to unlock all 10 trials. Replay any cleared level for higher scores.</p>
+            </div>
+            <div class="levels-summary">
+              Total Score: <strong id="levels-total-score">0</strong>
+            </div>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="panel-footer spread">
+            <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">Reset Progress</button>
+            <button id="btn-levels-back" class="btn btn-secondary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay-screen hidden" aria-label="Game Paused">
+        <div class="panel compact-panel">
+          <h2>Battle Paused</h2>
+          <p id="pause-level-info" class="muted">Level 1</p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume (P)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level (R)</button>
+            <button id="btn-pause-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-pause-menu" class="btn btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Completed Overlay -->
+      <section id="screen-complete" class="overlay-screen hidden" aria-label="Level Completed">
+        <div class="panel compact-panel">
+          <div class="badge-id success">ARENA CLEARED</div>
+          <h2 id="complete-title">Level Complete!</h2>
+          <div class="result-stats">
+            <div><span>Score Earned</span><strong id="complete-score">0</strong></div>
+            <div><span>Best Score</span><strong id="complete-best">0</strong></div>
+            <div><span>Time</span><strong id="complete-time">00:00</strong></div>
+            <div><span>HP Remaining</span><strong id="complete-hp">100%</strong></div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+            <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay Level</button>
+            <button id="btn-complete-levels" class="btn btn-secondary" type="button">Level Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay-screen hidden" aria-label="Game Over">
+        <div class="panel compact-panel">
+          <div class="badge-id danger">DEFEATED</div>
+          <h2>The Knight Has Fallen</h2>
+          <p id="gameover-reason" class="muted">You were overwhelmed in battle.</p>
+          <div class="result-stats">
+            <div><span>Score</span><strong id="gameover-score">0</strong></div>
+            <div><span>Enemies Slain</span><strong id="gameover-kills">0</strong></div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-gameover-retry" class="btn btn-primary" type="button">Retry Level (R)</button>
+            <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay -->
+      <section id="screen-victory" class="overlay-screen hidden" aria-label="Final Victory">
+        <div class="panel victory-panel">
+          <div class="badge-id victory">CHAMPION OF THE FOUR ELEMENTS</div>
+          <h2 class="victory-title">VICTORY! ULTIMATE ELEMENT KNIGHT</h2>
+          <p class="game-subtitle">
+            You have conquered all 10 arenas, mastered Fire, Water, Earth, and Lightning,
+            and defeated Aetherion, the Elemental Sovereign!
+          </p>
+          <div class="result-stats">
+            <div><span>Final Level Score</span><strong id="victory-level-score">0</strong></div>
+            <div><span>Total Campaign Score</span><strong id="victory-total-score">0</strong></div>
+            <div><span>Clear Time</span><strong id="victory-time">00:00</strong></div>
+            <div><span>Levels Cleared</span><strong>10 / 10</strong></div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-victory-levels" class="btn btn-primary" type="button">Replay Any Level</button>
+            <button id="btn-victory-menu" class="btn btn-secondary" type="button">Return to Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
