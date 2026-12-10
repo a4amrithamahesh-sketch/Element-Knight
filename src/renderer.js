@@ -354,6 +354,17 @@ export class Renderer {
       ctx.arc(0, 0, enemy.radius + 4, 0, Math.PI * 2);
       ctx.stroke();
 
+      // Boss telegraph warning halo
+      if (enemy.telegraphTimer > 0) {
+        ctx.strokeStyle = enemy.telegraphKind === 'nova' ? '#f43f5e' : '#facc15';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, enemy.radius + 16 + Math.sin(this.time * 24) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       // Body shape per archetype
       ctx.fillStyle = enemy.hitFlashTimer > 0 ? '#ffffff' : enemy.bodyColor || color;
       ctx.strokeStyle = '#0f172a';

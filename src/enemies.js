@@ -221,6 +221,8 @@ export function createEnemy(type, x, y, overrides = {}) {
     chargeTimer: 0,
     chargeDirX: 0,
     chargeDirY: 0,
+    telegraphTimer: 0,
+    telegraphKind: null,
   };
 }
 
@@ -379,7 +381,29 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
     }
   }
 
-  // Movement: steady pursuit or swoop charge
+  // Movement: steady pursuit or telegraphed swoop charge
+  if (boss.telegraphTimer > 0) {
+    boss.telegraphTimer -= dt;
+    boss.vx = 0;
+    boss.vy = 0;
+    if (boss.telegraphTimer <= 0) {
+      if (boss.telegraphKind === 'charge') {
+        boss.chargeTimer = 0.46;
+        boss.chargeDirX = toPlayer.x;
+        boss.chargeDirY = toPlayer.y;
+      } else if (boss.telegraphKind === 'nova') {
+        const ringCount = boss.ai === 'boss_sovereign' ? 12 : 10;
+        for (let i = 0; i < ringCount; i++) {
+          const a = (i * Math.PI * 2) / ringCount + boss.phaseIndex * 0.2;
+          spawnProjectile(projectiles, boss.x, boss.y, Math.cos(a), Math.sin(a), boss.projSpeed, 16, boss.element);
+        }
+        engine?.addShake?.(7);
+      }
+      boss.telegraphKind = null;
+    }
+    return;
+  }
+
   if (boss.chargeTimer > 0) {
     boss.chargeTimer -= dt;
     boss.vx = boss.chargeDirX * boss.speed * 2.2;
@@ -408,9 +432,8 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
         spawnProjectile(projectiles, boss.x, boss.y, Math.cos(baseAngle + off), Math.sin(baseAngle + off), boss.projSpeed + 35, 16, 'earth');
       }
     } else {
-      boss.chargeTimer = 0.5;
-      boss.chargeDirX = toPlayer.x;
-      boss.chargeDirY = toPlayer.y;
+      boss.telegraphTimer = 0.4;
+      boss.telegraphKind = 'charge';
     }
     boss.attackTimer = boss.attackCooldownMax;
     return;
@@ -423,9 +446,8 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
         spawnProjectile(projectiles, boss.x, boss.y, Math.cos(a), Math.sin(a), boss.projSpeed, 15, boss.element);
       }
     } else {
-      boss.chargeTimer = 0.45;
-      boss.chargeDirX = toPlayer.x;
-      boss.chargeDirY = toPlayer.y;
+      boss.telegraphTimer = 0.38;
+      boss.telegraphKind = 'charge';
     }
     boss.attackTimer = boss.attackCooldownMax;
     return;
@@ -439,16 +461,12 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
         spawnProjectile(projectiles, boss.x, boss.y, Math.cos(a), Math.sin(a), boss.projSpeed + 20, 16, boss.element);
       }
     } else if (patternRoll === 1) {
-      // 10-orb radial nova
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI * 2) / 10 + boss.phaseIndex * 0.2;
-        spawnProjectile(projectiles, boss.x, boss.y, Math.cos(a), Math.sin(a), boss.projSpeed - 25, 15, boss.element);
-      }
+      boss.telegraphTimer = 0.45;
+      boss.telegraphKind = 'nova';
     } else {
       // Swoop charge + telegraphed floor strike at player pos
-      boss.chargeTimer = 0.48;
-      boss.chargeDirX = toPlayer.x;
-      boss.chargeDirY = toPlayer.y;
+      boss.telegraphTimer = 0.38;
+      boss.telegraphKind = 'charge';
       hazards.push({
         type: 'lightning_zone',
         x: player.x,
@@ -466,10 +484,8 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
 
   // boss_sovereign (Level 10 final boss)
   if (patternRoll === 0) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI * 2) / 12 + boss.phaseTimer;
-      spawnProjectile(projectiles, boss.x, boss.y, Math.cos(a), Math.sin(a), boss.projSpeed, 16, boss.element);
-    }
+    boss.telegraphTimer = 0.42;
+    boss.telegraphKind = 'nova';
   } else if (patternRoll === 1) {
     for (let i = -2; i <= 2; i++) {
       const a = baseAngle + i * 0.16;
@@ -486,16 +502,15 @@ function updateBossBehavior(dt, boss, player, toPlayer, distToPlayer, levelState
       once: true,
     });
   } else {
-    // Summon 1 elemental minion matching current phase if fewer than 4 active
+    // Summon 1 elemental minion matching current phase if fewer than 3 active
     const aliveCount = enemies.filter((e) => e.hp > 0 && !e.isBoss).length;
     if (aliveCount < 3) {
       const addMap = { ice: 'ice_sprite', fire: 'fire_imp', air: 'air_sylph', water: 'water_serpent' };
       const addType = addMap[boss.element] || 'fire_imp';
       enemies.push(createEnemy(addType, clamp(boss.x + (Math.random() - 0.5) * 140, 120, 1080), clamp(boss.y + 80, 120, 560)));
     }
-    boss.chargeTimer = 0.42;
-    boss.chargeDirX = toPlayer.x;
-    boss.chargeDirY = toPlayer.y;
+    boss.telegraphTimer = 0.38;
+    boss.telegraphKind = 'charge';
   }
   boss.attackTimer = boss.attackCooldownMax;
 }
