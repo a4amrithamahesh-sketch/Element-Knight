@@ -129,7 +129,10 @@ export class Renderer {
 
     if (scene) {
       this.#drawPlatforms(ctx, scene.platforms || []);
-      if (scene.wind) scene.wind.drawBackground?.(ctx, this.time);
+      if (scene.wind) {
+        scene.wind.drawBackground?.(ctx, this.time);
+        this.#drawWindShadows(ctx, scene.wind, scene.reflectors || [], scene.obstacles || []);
+      }
 
       for (const obs of scene.obstacles || []) {
         obs.draw?.(ctx, this.time);
@@ -212,6 +215,47 @@ export class Renderer {
       ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  #drawWindShadows(ctx, wind, reflectors, obstacles) {
+    if (!wind.enabled || wind.phase === 'calm') return;
+    const dir = wind.currentDirection || 1;
+    const shadowLen = 190;
+    const alpha = wind.phase === 'gust' ? 0.09 : 0.045;
+
+    ctx.save();
+    for (const ref of reflectors) {
+      if (ref.kind !== 'guard') continue;
+      const b = ref.getWindShieldBounds();
+      const xStart = dir > 0 ? b.x : b.x - shadowLen;
+      const g = ctx.createLinearGradient(
+        dir > 0 ? b.x : b.x,
+        0,
+        dir > 0 ? b.x + shadowLen : b.x - shadowLen,
+        0
+      );
+      g.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(xStart, b.minY, shadowLen, b.maxY - b.minY);
+    }
+
+    for (const obs of obstacles) {
+      if (obs.shattered || obs.h > 140) continue;
+      const xEdge = dir > 0 ? obs.x + obs.w : obs.x;
+      const xStart = dir > 0 ? xEdge : xEdge - shadowLen;
+      const g = ctx.createLinearGradient(
+        xEdge,
+        0,
+        dir > 0 ? xEdge + shadowLen : xEdge - shadowLen,
+        0
+      );
+      g.addColorStop(0, `rgba(56, 189, 248, ${alpha * 0.75})`);
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(xStart, obs.y, shadowLen, obs.h);
+    }
+    ctx.restore();
   }
 
   #drawPlatforms(ctx, platforms) {
