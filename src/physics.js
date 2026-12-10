@@ -7,10 +7,65 @@ const GROUND_DRAG = 5.5;
 const AIR_DRAG = 0.8;
 
 /**
- * Checks whether a token is shielded from wind (implemented in detail in wind-guard pass).
+ * Checks whether a point (e.g. a token) sits inside the leeward wind shadow
+ * of an intact obsidian/cleavage obstacle, wind guard, or upright reflector.
  */
-export function isTokenWindShielded() {
+export function isPositionInWindShadow(
+  px,
+  py,
+  radius,
+  windDir,
+  obstacles = [],
+  reflectors = [],
+  maxShadowDist = 230
+) {
+  if (windDir === 0) return false;
+  const top = py - radius * 0.85;
+  const bottom = py + radius * 0.85;
+
+  for (const obs of obstacles) {
+    if (obs.shattered) continue;
+    if (obs.y > bottom || obs.y + obs.h < top) continue;
+
+    if (windDir > 0) {
+      const dist = px - (obs.x + obs.w);
+      if (dist >= -8 && dist <= maxShadowDist) return true;
+    } else {
+      const dist = obs.x - px;
+      if (dist >= -8 && dist <= maxShadowDist) return true;
+    }
+  }
+
+  for (const ref of reflectors) {
+    const b = ref.getWindShieldBounds();
+    const verticalSpan = b.maxY - b.minY;
+    // Flat horizontal mirrors do not block horizontal wind; upright guards/mirrors do
+    if (verticalSpan < 26) continue;
+    if (b.minY > bottom || b.maxY < top) continue;
+
+    if (windDir > 0) {
+      const dist = px - b.x;
+      if (dist >= -8 && dist <= maxShadowDist) return true;
+    } else {
+      const dist = b.x - px;
+      if (dist >= -8 && dist <= maxShadowDist) return true;
+    }
+  }
+
   return false;
+}
+
+export function isTokenWindShielded(token, windForce, obstacles, reflectors) {
+  if (Math.abs(windForce) < 1) return false;
+  const windDir = windForce > 0 ? 1 : -1;
+  return isPositionInWindShadow(
+    token.x,
+    token.y,
+    token.radius,
+    windDir,
+    obstacles,
+    reflectors
+  );
 }
 
 export function stepTokenPhysics({
